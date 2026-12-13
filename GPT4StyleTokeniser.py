@@ -49,7 +49,7 @@ class GPT4StyleTokenizer:
         self._encode_chunk_cached.cache_clear()
 
         '''
-            To ensure we do not train and add the specialtext to our learn 
+            To ensure we do not train and add the specialtext to our learned
             vocab in the 1000 slots we are using for our tokeniser
         '''
         pattern = "(" + "|".join(re.escape(t) for t in ["<|endoftext|>"]) + ")"
