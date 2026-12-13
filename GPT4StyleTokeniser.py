@@ -48,7 +48,15 @@ class GPT4StyleTokenizer:
 
         self._encode_chunk_cached.cache_clear()
 
-        chunks = re.findall(GPT4_SPLIT, text) #split into chunks per regex
+        '''
+            To ensure we do not train and add the specialtext to our learn 
+            vocab in the 1000 slots we are using for our tokeniser
+        '''
+        pattern = "(" + "|".join(re.escape(t) for t in ["<|endoftext|>"]) + ")"
+        pieces = [p for p in re.split(pattern, text) if p != "<|endoftext|>"]
+        chunks = [c for p in pieces for c in re.findall(GPT4_SPLIT, p)]
+
+        chunks = re.findall(GPT4_SPLIT, text) 
 
         ids_per_chunk = [list(chunk.encode("utf-8")) for chunk in chunks]
 
@@ -56,6 +64,7 @@ class GPT4StyleTokenizer:
 
         self.special_tokens = {"<|endoftext|>": vocab_size}
         self.vocab[vocab_size] = "<|endoftext|>".encode("utf-8")
+        
 
         for k in range(num_merges):
          

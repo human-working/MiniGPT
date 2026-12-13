@@ -44,7 +44,8 @@ train_text = " <|endoftext|> ".join(train_ds["text"])
 val_text   = " <|endoftext|> ".join(val_ds["text"])
 
 tok = GPT4StyleTokenizer()
-sample = " <|endoftext|> ".join(train_ds["text"][:2000])   
+sample = " <|endoftext|>".join(train_ds["text"][:2000]) 
+
 tok.train(sample, vocab_size=1000)
 tok.special_tokens["<|endoftext|>"] = len(tok.vocab)      
 
@@ -53,6 +54,5 @@ train_loader = create_dataloader_v1(train_text, tok, batch_size=8, max_length=25
 val_loader   = create_dataloader_v1(val_text, tok, batch_size=8, max_length=256, stride=256,
                                     shuffle=False, drop_last=False)
 
-
-vocab_size = len(tok.vocab) + len(tok.special_tokens)     
+vocab_size = max(max(tok.vocab), *tok.special_tokens.values()) + 1
 
