@@ -24,7 +24,7 @@ The goal is to really understand how LLMs work inside: tokenizers, attention, Q/
 
 ## 🎀 features
 
-- 🔤 **tokenizer and dataloader**: text → tokens → batches
+- 🔤 **ChatGPT-4 style tokenizer writtne from scratch and dataloader**: text → tokens → batches
 - 👀 **self-attention from scratch**: `scaled_dot_product_attention(Q, K, V, mask)` written by hand
 - 🧩 **multi-head attention + transformer blocks**: LayerNorm, GELU MLP, residuals
 - 🌷 **full GPT model**: token and positional embeddings, stacked blocks, output head
