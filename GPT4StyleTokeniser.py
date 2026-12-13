@@ -27,11 +27,9 @@ class GPT4StyleTokenizer:
         self.vocab = {i: bytes([i]) for i in range(256)}   
         self.special_tokens = {}  
         self._encode_chunk_cached = lru_cache(maxsize=10_000)(self._encode_chunk)
-
-
     
     def makepairs(self, ids):
-        return [(ids[i], ids[i + 1]) for i in range(len(ids) - 1)]
+        return list(zip(ids, ids[1:])) 
 
     def merge(self, ids, pair, new_id):
         new_ids = []
@@ -46,13 +44,19 @@ class GPT4StyleTokenizer:
                 i += 1                
         return new_ids
     
-    def train(self, text, vocab_size, allowed_special={"<|endoftext|>"}):
+    def train(self, text, vocab_size, allowed_special="<|endoftext|>"):
 
         self._encode_chunk_cached.cache_clear()
-        chunks = re.findall(GPT4_SPLIT, text)
+
+        chunks = re.findall(GPT4_SPLIT, text) #split into chunks per regex
+
         ids_per_chunk = [list(chunk.encode("utf-8")) for chunk in chunks]
 
         num_merges = vocab_size - 256
+
+        self.special_tokens = {"<|endoftext|>": vocab_size}
+        self.vocab[vocab_size] = "<|endoftext|>".encode("utf-8")
+
         for k in range(num_merges):
          
             counts = {}
@@ -77,9 +81,34 @@ class GPT4StyleTokenizer:
 
     def encode_ordinary(self, text):
         ids = []
+       
         for chunk in re.findall(GPT4_SPLIT, text):
+        
             ids.extend(self._encode_chunk_cached(chunk))
+
         return ids
 
+
+    def encode(self, text, allowed_special=frozenset()):
+        if not self.special_tokens:
+            return self.encode_ordinary(text)
+
+        pattern = "(" + "|".join(re.escape(t) for t in self.special_tokens) + ")"
+        parts = re.split(pattern, text)
+
+        ids = []
+        for piece in parts:
+            if piece in self.special_tokens and piece in allowed_special:
+                ids.append(self.special_tokens[piece])
+            elif piece in self.special_tokens:
+                raise ValueError(f"special token {piece!r} found in text but not in allowed_special")
+            else:
+                ids.extend(self.encode_ordinary(piece))
+        return ids
+
+
+
+
     def decode(self, ids):
+        
         return b"".join(self.vocab[i] for i in ids).decode("utf-8", errors="replace")
